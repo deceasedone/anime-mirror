@@ -1,0 +1,42 @@
+# Anime Mirror dependencies. Easiest: run .\setup.ps1, which does all of this in the right order.
+#
+# Manual order:
+#   1. pip install torch==2.1.0 torchvision==0.16.0 xformers==0.0.22.post7 --index-url https://download.pytorch.org/whl/cu121
+#   2. pip install -r requirements.txt
+#   3. (optional, ~2x faster) TensorRT 10:
+#      pip install "tensorrt-cu12==10.16.1.11" "polygraphy==0.53.6" "onnx-graphsurgeon==0.5.8" "cuda-python>=12.1,<13" --extra-index-url https://pypi.nvidia.com
+
+# StreamDiffusion without its [tensorrt] extra: that extra pins protobuf 3.20, which conflicts with
+# MediaPipe. Its TensorRT needs are listed explicitly below / in step 3.
+streamdiffusion @ git+https://github.com/cumulo-autumn/StreamDiffusion.git@main
+
+# StreamDiffusion pins diffusers 0.24.0; these keep its dependencies compatible with it.
+diffusers==0.24.0
+huggingface_hub==0.25.2        # 0.26+ removed cached_download, which diffusers 0.24 imports
+transformers==4.38.2
+accelerate==0.27.2
+numpy==1.26.4                  # torch 2.1 is built against numpy 1.x
+protobuf==4.25.9
+onnx==1.15.0                   # TensorRT engine export
+onnxruntime==1.16.3            # used by polygraphy's constant folding during engine builds
+colored==2.3.2
+
+# contrib build (superset of opencv-python) because MediaPipe requires it; don't install both
+opencv-contrib-python==4.10.0.84
+nvidia-ml-py==12.560.30        # provides the `pynvml` module (GPU name, VRAM, driver)
+pydantic==2.10.6
+PyYAML==6.0.2
+
+# Outputs: web viewer + virtual camera (needs OBS Studio installed for its camera driver)
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+pyvirtualcam==0.15.0
+
+# Face framing + background segmentation, global hotkeys
+mediapipe==0.10.21             # last line that supports numpy 1.x (newer needs numpy 2)
+keyboard==0.13.5
+send2trash==1.8.3              # "Discard" moves captures to the Recycle Bin instead of deleting them
+
+# tests
+pytest==8.3.4
+httpx==0.29.0

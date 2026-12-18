@@ -1,0 +1,145 @@
+# Anime Mirror: every tunable lives in this one file.
+# Paths are relative to the project folder.
+
+camera:
+  index: 0                 # 0 = first webcam. Try 1, 2 ... if the wrong camera opens.
+  backend: dshow           # dshow | msmf | any   (dshow is the most reliable on Windows)
+  capture_width: 1280      # what we ask the webcam for; it is center-cropped to the output size
+  capture_height: 720
+  capture_fps: 30
+  mirror: true             # flip horizontally so it behaves like a mirror
+
+# ---- Style presets ----------------------------------------------------------
+# Number keys 1-9 in the preview select presets in the order listed here.
+# Presets that share model_id and steps switch instantly; a different model reloads (seconds),
+# and with TensorRT the first load of each model builds an engine (run `python -m anime_mirror --prebuild`).
+#   base:     sd15 | sd21   (ControlNet lineart needs sd15)
+#   strength: 0-1. Lower = looks more like you, higher = more anime
+#   steps:    1-4. Each extra step adds about one frame of latency
+active_preset: anime_cel
+
+presets:
+  anime_cel:
+    model_id: Lykon/AnyLoRA
+    base: sd15
+    use_lcm_lora: true
+    prompt: "anime style portrait, cel shading, clean lineart, vibrant colors, anime key visual, best quality"
+    strength: 0.45
+    steps: 2
+  anime_soft:
+    model_id: Lykon/AnyLoRA
+    base: sd15
+    use_lcm_lora: true
+    prompt: "soft anime illustration, pastel colors, gentle lighting, detailed eyes, best quality"
+    strength: 0.45
+    steps: 2
+  turbo_fast:
+    model_id: stabilityai/sd-turbo
+    base: sd21
+    prompt: "anime style portrait, cel shading, clean lineart, vibrant colors, studio anime key visual, high quality"
+    strength: 0.35
+    steps: 1
+
+model:
+  use_tiny_vae: true               # TAESD: much faster encode/decode, tiny quality cost
+  tiny_vae_id: madebyollin/taesd
+  cache_dir: models                # Hugging Face downloads are stored here, inside the project
+
+generation:
+  width: 512               # multiple of 64, 256-1024
+  height: 512
+  seed: 2                  # fixed seed = same noise every frame = less flicker
+  cfg_type: none           # none | self | full | initialize. "none" is fastest and right for Turbo / LCM.
+  guidance_scale: 1.0      # ignored when cfg_type is none
+
+# ---- Flicker reduction -------------------------------------------------------
+flicker:
+  similarity_filter: true      # StreamDiffusion skips frames nearly identical to the last one (key: f)
+  similarity_threshold: 0.98   # higher = skips less often
+  similarity_max_skip: 10      # never skip more than this many frames in a row
+  temporal_blend: 0.25         # 0 = off. Mix this much of the previous output into each frame (slider). >0.5 ghosts.
+
+# ---- ControlNet (key: c) -----------------------------------------------------
+controlnet:
+  enabled: false
+  model_id: lllyasviel/control_v11p_sd15_lineart
+  conditioning_scale: 0.6      # how strongly the lines constrain the output (0-2)
+  line_sigma: 1.0              # OpenCV line extraction: blur size; higher = fewer, bolder lines
+  line_gain: 10.0              # line contrast; higher = more lines
+
+# ---- Face framing ---------------------------------------------------------------
+# Follows your face and crops around it so the face gets more pixels: clearer mouth, teeth and eyes.
+framing:
+  enabled: true
+  face_fraction: 0.45      # share of the frame height your face takes (higher = tighter zoom)
+  smoothing: 0.25          # 1 = follow instantly, lower = glide (less jitter)
+  lost_frames: 15          # hold the crop this many frames after losing your face, then zoom out
+
+# ---- Background replacement (Phase 4) ----------------------------------------------------------
+# Scenes are generated once on your GPU: python scripts/make_backgrounds.py
+background:
+  enabled: false
+  scene: cherry_blossoms
+  dir: backgrounds
+  model_id: Lykon/AnyLoRA
+  mask_smoothing: 0.5      # temporal smoothing of the person mask (less edge flicker)
+  feather: 7               # edge softness in pixels
+  scenes:
+    cherry_blossoms: "anime background, cherry blossom park, pink petals, soft sunlight, no people"
+    classroom: "anime background, empty school classroom, afternoon light through windows, no people"
+    city_night: "anime background, city street at night, neon signs, rain reflections, no people"
+    sky: "anime background, blue sky with big white clouds, summer, no people"
+
+# ---- Global hotkeys (work while Meet/Discord is focused) ------------------------------------
+hotkeys:
+  enabled: true
+  preset_prefix: ctrl+alt  # ctrl+alt+1..9 selects a preset
+  background: ctrl+alt+b   # cycle: off -> each scene -> off
+  framing: ctrl+alt+f
+  virtualcam: ctrl+alt+v   # privacy switch: stop/start sending to the call
+  screenshot: ctrl+alt+s
+  record: ctrl+alt+r       # start / stop recording
+
+recording:
+  dir: recordings
+  max_seconds: 300         # a recording stops by itself after this long
+  view: anime              # what screenshots and recordings capture: anime | side_by_side | call (16:9, as Meet sees it)
+
+acceleration:
+  mode: tensorrt           # tensorrt | xformers | none   (ControlNet always runs on xformers)
+  fallback_to_xformers: true   # if TensorRT is missing or the engine build fails, keep running with xformers
+  engine_dir: engines      # built TensorRT engines are cached here (one per model/resolution/steps)
+  cuda_graph: false        # replay TensorRT inference as one recorded launch. Measured no gain on an RTX 3050 (GPU-bound)
+
+preview:
+  window: false            # desktop OpenCV window (also: --window). The browser viewer is the main UI.
+  window_title: Anime Mirror
+  show_stats: true         # fps, latency and VRAM overlay in the desktop window
+  ab_view: false           # side-by-side webcam | anime (key: a)
+  warmup_frames: 10        # frames run before the stats start counting
+
+# ---- Outputs (Phase 3) ---------------------------------------------------------
+server:                    # web viewer + controls
+  enabled: true
+  host: 127.0.0.1          # loopback only: frames never leave this machine (other hosts are rejected)
+  port: 8765
+  open_browser: true       # open the viewer in your browser on start
+  jpeg_quality: 80
+
+virtualcam:                # shows up in Meet / Discord as "OBS Virtual Camera" (needs OBS Studio installed)
+  enabled: true
+  backend: obs             # obs | unitycapture | auto
+  width: 1280              # the square anime frame is centered on blurred side bars to fill 16:9
+  height: 720
+  fps: 30
+  unmirror: true           # send the un-mirrored image so others see you the right way round
+
+benchmark:
+  resolutions: [512, 448, 384]
+  modes: [tensorrt, xformers]
+  frames: 200
+  target_fps: 15
+  worker_timeout_s: 3600   # first TensorRT engine build can take a long time on a laptop GPU
+
+privacy:
+  offline: false           # set to true after the first run: blocks all Hugging Face network access

@@ -1,0 +1,17 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Large or personal local data: never commit.
+# Downloaded model weights (several GB)
+models/
+# TensorRT engines are GPU-specific; each machine builds its own
+engines/
+# Your screenshots and clips
+recordings/
+# Scenes generated on your GPU
+backgrounds/generated/
+benchmark_results.json
+*.log
