@@ -53,7 +53,7 @@ All GPU work runs on one engine thread; the browser panel, hotkeys and the optio
 ## Quick start (Windows)
 
 ```powershell
-git clone <this repo> anime-mirror
+git clone https://github.com/deceasedone/anime-mirror.git
 cd anime-mirror
 .\setup.ps1
 ```
