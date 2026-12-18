@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anime Mirror</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Anime Mirror</h1>
+    <span id="conn" class="pill">connecting…</span>
+    <span id="engine" class="pill muted"></span>
+    <span class="spacer"></span>
+    <dl class="stats-bar">
+      <div><dt>FPS</dt><dd id="fps">–</dd></div>
+      <div><dt>Latency</dt><dd id="latency">–</dd></div>
+      <div><dt>VRAM</dt><dd id="vram">–</dd></div>
+      <div><dt>Output</dt><dd id="output">–</dd></div>
+    </dl>
+  </header>
+
+  <main class="layout">
+    <!-- Left: how it looks -->
+    <aside class="col">
+      <section class="card">
+        <h2>Style preset <kbd>1–9</kbd></h2>
+        <div id="presets" class="presets"></div>
+      </section>
+
+      <section class="card">
+        <h2>Tuning</h2>
+        <label class="slider">
+          <span>Strength <output id="strength-val">–</output></span>
+          <input type="range" id="strength" min="0.01" max="1" step="0.01" title="Lower looks more like you, higher looks more anime">
+        </label>
+        <label class="slider">
+          <span>Temporal blend <output id="blend-val">–</output></span>
+          <input type="range" id="blend" min="0" max="0.95" step="0.01" title="Higher is calmer, but leaves ghost trails">
+        </label>
+        <label class="toggle"><input type="checkbox" id="filter"><span>Similarity filter <kbd>f</kbd></span></label>
+        <label class="toggle"><input type="checkbox" id="controlnet"><span>ControlNet lineart <kbd>c</kbd></span></label>
+        <p class="hint" id="cn-cost"></p>
+      </section>
+
+      <section class="card">
+        <h2>Scene</h2>
+        <label class="toggle"><input type="checkbox" id="framing"><span>Face framing <kbd>z</kbd></span><span id="framing-status" class="inline-hint"></span></label>
+        <label class="select">
+          <span>Background <kbd>b</kbd></span>
+          <select id="background"></select>
+        </label>
+        <p class="hint" id="bg-status"></p>
+      </section>
+    </aside>
+
+    <!-- Center: the mirror -->
+    <section class="stage">
+      <div class="frame" id="frame">
+        <img id="video" alt="Live anime output">
+        <div id="flash" class="flash"></div>
+        <div id="rec-badge" class="rec-badge hidden">● REC <span id="rec-time">0:00</span></div>
+        <div class="frame-tools">
+          <button id="shot-quick" class="round" title="Screenshot (s)" aria-label="Screenshot">📷</button>
+          <button id="rec-quick" class="round" title="Start / stop recording (r)" aria-label="Record">⏺</button>
+        </div>
+        <div id="overlay" class="overlay">
+          <div class="spinner" id="spinner"></div>
+          <p id="overlay-text">Starting…</p>
+        </div>
+      </div>
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <section class="card gallery-card">
+        <div class="row">
+          <h2>Captures</h2>
+          <button id="open-folder" class="ghost small">Open folder</button>
+        </div>
+        <div id="gallery" class="gallery"><p class="hint">Screenshots and recordings show up here.</p></div>
+      </section>
+    </section>
+
+    <!-- Right: capture + where it goes -->
+    <aside class="col">
+      <section class="card">
+        <h2>Capture</h2>
+        <div class="actions">
+          <button id="screenshot" class="primary">📷 Screenshot <kbd>s</kbd></button>
+          <button id="record" class="primary">⏺ Record <kbd>r</kbd></button>
+        </div>
+        <label class="select">
+          <span>What to capture</span>
+          <select id="capture-view">
+            <option value="anime">Anime only</option>
+            <option value="side_by_side">Side by side with webcam</option>
+            <option value="call">As the call sees it (16:9)</option>
+          </select>
+        </label>
+        <p class="hint" id="rec-status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Output</h2>
+        <label class="toggle"><input type="checkbox" id="vcam"><span>Virtual camera</span></label>
+        <p class="hint" id="vcam-status"></p>
+        <label class="toggle"><input type="checkbox" id="ab"><span>Side-by-side webcam <kbd>a</kbd></span></label>
+      </section>
+
+      <section class="actions">
+        <button id="compare">Compare presets <kbd>g</kbd></button>
+        <button id="stop" class="danger">Stop app</button>
+      </section>
+
+      <details class="card" id="hotkeys-card">
+        <summary><h2>Global hotkeys</h2></summary>
+        <p class="hint">Work while Meet or Discord has focus.</p>
+        <dl class="hotkeys" id="hotkeys"></dl>
+      </details>
+    </aside>
+  </main>
+
+  <dialog id="viewer">
+    <div class="row">
+      <h2 id="viewer-title"></h2>
+      <button id="viewer-close" class="ghost small" aria-label="Close">Close</button>
+    </div>
+    <div id="viewer-body"></div>
+    <div id="viewer-saved" class="saved hidden">
+      <p class="saved-path">Saved to <code id="viewer-path"></code></p>
+      <div class="saved-actions">
+        <button id="viewer-saveas" class="primary">Save a copy as…</button>
+        <a id="viewer-download" class="button" download>Download</a>
+        <button id="viewer-folder">Open folder</button>
+        <button id="viewer-discard" class="danger" title="Move this capture to the Recycle Bin">🗑 Discard</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

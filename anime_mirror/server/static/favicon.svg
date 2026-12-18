@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Anime Mirror</title>
+  <rect width="64" height="64" rx="14" fill="#0f1115"/>
+  <!-- the mirror: half real (outline), half anime (filled) -->
+  <circle cx="32" cy="33" r="19" fill="none" stroke="#ff7ab8" stroke-width="5"/>
+  <path d="M32 14a19 19 0 0 1 0 38z" fill="#ff7ab8"/>
+  <!-- anime sparkle -->
+  <path d="M50 7l2.2 5.3L57.5 14.5 52.2 16.7 50 22l-2.2-5.3L42.5 14.5l5.3-2.2z" fill="#7aa8ff"/>
+</svg>
